@@ -504,7 +504,7 @@ window.PORTFOLIO_DATA = {
       "status": "2026.10 배포 · 운영 중"
     },
     {
-      "title": "리본스포츠랩",
+      "title": "리본코퍼레이션랩",
       "description": "회사 홈페이지입니다. 40여 개 프로젝트 포트폴리오, 뉴스룸, 문의 접수를 갖췄고 솔루션 개발 완료보고서와 운영 안내서도 작성했습니다.",
       "url": "https://www.reborns.co.kr",
       "image": "thumbs/site_reborns.jpg",
