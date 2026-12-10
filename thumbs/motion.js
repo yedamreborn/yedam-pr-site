@@ -1,0 +1,81 @@
+// 페이지 전체 모션. 모양은 CSS(redesign.css), 여기서는 "언제 보이는가"만 판단한다.
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // 동작 줄이기 설정이면 모션 없이 그대로
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+  const root = document.documentElement;
+  root.classList.add('has-motion');
+
+  // 1) 첫 화면: 제목 → 소개 → 이미지 순서로 등장
+  $$('.hero-intro h1, .hero-intro .intro-copy, .hero > img, .hero-piece').forEach((el, i) => {
+    el.dataset.hero = ''; el.style.setProperty('--i', i);
+  });
+
+  // 2) 스크롤 등장 대상 지정. 같은 부모 안에서는 순서대로 80ms씩 늦춘다(최대 6단계).
+  const targets = ['.section-heading', '.web-project', '.service-directory', '.event-photo', '.event-entry',
+    '.about-intro', '.capabilities > div', '.process-item', '.brand-foot > div', '.archive-group',
+    '#story figure', '.contact-main'];
+  $$(targets.join(',')).forEach((el) => {
+    const siblings = [...el.parentElement.children].filter((c) => c.matches(targets.join(',')));
+    el.dataset.reveal = '';
+    el.style.setProperty('--i', Math.min(siblings.indexOf(el), 6));
+  });
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('is-in');
+      if (e.target.matches('.capabilities > div')) countUp(e.target.querySelector('strong'));
+      io.unobserve(e.target);
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+  $$('[data-reveal]').forEach((el) => io.observe(el));
+
+  // 3) 숫자 올라가기 (6, 19, 9, 10)
+  function countUp(el) {
+    const end = parseInt(el.textContent, 10);
+    if (!end) return;
+    const start = performance.now(), dur = 1100;
+    (function tick(now) {
+      const t = Math.min(1, (now - start) / dur);
+      el.textContent = Math.round(end * (1 - Math.pow(1 - t, 3)));
+      if (t < 1) requestAnimationFrame(tick);
+    })(start);
+  }
+
+  // 4) 스크롤 진행 바 + 내비게이션 그림자 + 어두운 섹션 펼침
+  const bar = Object.assign(document.createElement('div'), { className: 'scroll-progress', ariaHidden: 'true' });
+  document.body.prepend(bar);
+  const nav = document.querySelector('.site-nav');
+  const brands = $$('.brand-section');
+  const clamp = (v) => Math.min(1, Math.max(0, v));
+  let ticking = false;
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      const max = root.scrollHeight - innerHeight;
+      bar.style.setProperty('--progress', max > 0 ? scrollY / max : 0);
+      nav?.classList.toggle('is-scrolled', scrollY > 24);
+      // 빠른 스크롤·앵커 이동으로 한 번도 안 보인 채 지나간 요소는 숨겨 두지 않는다
+      $$('[data-reveal]:not(.is-in)').forEach((el) => { if (el.getBoundingClientRect().bottom < 0) el.classList.add('is-in'); });
+      brands.forEach((el) => {
+        // 섹션 윗변이 화면 아래(100%)에서 30% 지점까지 올라오는 동안 0 → 1 (easeOutCubic)
+        const p = clamp((innerHeight - el.getBoundingClientRect().top) / (innerHeight * 0.7));
+        el.style.setProperty('--expand', (1 - Math.pow(1 - p, 3)).toFixed(3));
+      });
+      ticking = false;
+    });
+  }
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
+  onScroll();
+
+  // 5) 현재 보고 있는 섹션 메뉴 강조
+  const links = $$('.nav-links a[href^="#"]');
+  const spy = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      links.forEach((a) => a.setAttribute('aria-current', String(a.getAttribute('href') === '#' + e.target.id)));
+    });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  links.forEach((a) => { const s = document.querySelector(a.getAttribute('href')); if (s) spy.observe(s); });
+})();
