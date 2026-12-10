@@ -95,4 +95,32 @@
     }, { threshold: 0.35 });
     hangIo.observe(el);
   });
+
+  // 7) 영상처럼 부드러운 스크롤: 휠 입력을 바로 반영하지 않고 목표 위치로 서서히 따라간다(관성).
+  //    터치 기기는 기본 스크롤을 그대로 쓰고, 팝업(lightbox)이 열려 있거나 안쪽 스크롤 영역에서는 건드리지 않는다.
+  if (!matchMedia('(pointer: coarse)').matches) {
+    const html = document.documentElement;
+    let target = scrollY, current = scrollY, raf = 0;
+    html.classList.add('smooth-scroll');
+    const maxY = () => html.scrollHeight - innerHeight;
+    function loop() {
+      current += (target - current) * 0.11;                        // 0.11 = 따라가는 속도(작을수록 더 부드럽고 느림)
+      if (Math.abs(target - current) < 0.4) { current = target; raf = 0; } else { raf = requestAnimationFrame(loop); }
+      scrollTo({ top: current, behavior: 'instant' });
+    }
+    addEventListener('wheel', (e) => {
+      if (e.ctrlKey || e.defaultPrevented || document.querySelector('dialog[open]')) return;
+      for (let n = e.target; n && n !== document.body; n = n.parentElement) {
+        const o = getComputedStyle(n).overflowY;
+        if ((o === 'auto' || o === 'scroll') && n.scrollHeight > n.clientHeight) return;   // 안쪽 스크롤 영역
+      }
+      e.preventDefault();
+      const unit = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1;
+      target = Math.min(maxY(), Math.max(0, target + e.deltaY * unit));
+      if (!raf) raf = requestAnimationFrame(loop);
+    }, { passive: false });
+    // 앵커 이동·키보드·스크롤바 드래그처럼 우리가 만든 스크롤이 아닐 때는 목표를 현재 위치에 맞춘다
+    addEventListener('scroll', () => { if (!raf) target = current = scrollY; }, { passive: true });
+    addEventListener('resize', () => { target = Math.min(target, maxY()); });
+  }
 })();
