@@ -30,17 +30,31 @@
     // 현재까지 넘긴 잎의 수(0 ~ leaves.length)
     let turned = 0;
     const names = ['표지', ...leaves.slice(0, -1).map((_, i) => `${i * 2 + 2}–${i * 2 + 3}쪽`), '뒷표지'];
-    function render() {
+    const stack = (i) => (i < turned ? i : leaves.length - i);     // 평상시 쌓임 순서: 넘긴 잎은 위로, 안 넘긴 잎은 앞쪽이 위
+    const timers = new Map();
+    function render(flipping = -1) {
       leaves.forEach((leaf, i) => {
         leaf.classList.toggle('flipped', i < turned);
-        leaf.style.zIndex = i < turned ? i : leaves.length - i;      // 넘긴 잎은 위로 쌓이고, 안 넘긴 잎은 앞쪽이 위
+        clearTimeout(timers.get(leaf));
+        if (i === flipping) {
+          // 넘어가는 중인 잎은 맨 위에 둬야 뒤 페이지에 가려지지 않는다. 다 넘어간 뒤 원래 순서로 돌린다.
+          leaf.style.zIndex = 100;
+          timers.set(leaf, setTimeout(() => { leaf.style.zIndex = stack(i); }, 1250));
+        } else if (!leaf.dataset.busy) {
+          leaf.style.zIndex = stack(i);
+        }
       });
       book.dataset.state = turned === 0 ? 'start' : turned === leaves.length ? 'end' : 'open';
       label.textContent = names[turned];
       prev.disabled = turned === 0;
       next.disabled = turned === leaves.length;
     }
-    const go = (n) => { turned = Math.min(leaves.length, Math.max(0, turned + n)); render(); };
+    const go = (n) => {
+      const before = turned;
+      turned = Math.min(leaves.length, Math.max(0, turned + n));
+      if (turned === before) return;
+      render(n > 0 ? before : turned);                               // 앞으로: 방금 넘긴 잎 / 뒤로: 방금 되돌린 잎
+    };
 
     prev.addEventListener('click', () => go(-1));
     next.addEventListener('click', () => go(1));
