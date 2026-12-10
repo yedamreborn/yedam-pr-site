@@ -62,3 +62,32 @@ p,li,figcaption,small,b,summary,.project-meta span{text-wrap:pretty}
   clip-path:inset(0 calc(var(--shrink) * 9%) 0 calc(var(--shrink) * 9%) round calc(var(--shrink) * 56px));
   transform:translateY(calc(var(--shrink) * -40px));
 }
+
+/* ===== 메인 현수막: 말려 있다가 위에서 아래로 펴지며 걸림 ===================
+   --drop(0→1)는 motion.js가 시간으로 계산한다. JS가 없으면 1이라 처음부터 펼쳐져 있다. */
+.hang{--drop:1;position:relative;width:100%;max-width:1040px;margin:34px auto 48px;padding-top:30px}
+.hang::before,.hang::after{content:"";position:absolute;top:0;width:2px;height:34px;background:#8c8478}   /* 매단 줄 */
+.hang::before{left:12%}.hang::after{right:12%}
+.hang-rod{position:relative;z-index:3;height:16px;border-radius:8px;
+  background:linear-gradient(#e9e6e1,#b9b4ab 45%,#7d776d);box-shadow:0 6px 14px rgba(0,0,0,.45)}
+.hang-cloth{position:relative;display:block;width:100%;padding:0;background:transparent;border:0;cursor:zoom-in;
+  transform-origin:50% 0;margin-top:-4px}
+.hang-cloth img{display:block;width:100%;height:auto;
+  clip-path:inset(0 0 calc((1 - var(--drop)) * 100%) 0);
+  filter:drop-shadow(0 18px 24px rgba(0,0,0,.45))}
+.hang-roll{position:absolute;left:-1.2%;right:-1.2%;height:20px;border-radius:10px;z-index:2;pointer-events:none;
+  top:calc(var(--drop) * 100% - 14px);
+  background:linear-gradient(#f4f1ec,#bdb7ac 40%,#6f695f);box-shadow:0 8px 14px rgba(0,0,0,.4);
+  opacity:calc(1 - (var(--drop) - .96) * 25)}                       /* 다 펴지면 말린 막대는 사라짐 */
+.hang .image-zoom{opacity:var(--drop)}
+.hang.is-hung .hang-cloth{animation:hang-sway 2.8s cubic-bezier(.3,.6,.4,1) 1}      /* 다 펴진 뒤 한 번 살짝 흔들림 */
+@keyframes hang-sway{0%{transform:rotate(0)}25%{transform:rotate(.55deg)}55%{transform:rotate(-.35deg)}80%{transform:rotate(.12deg)}100%{transform:rotate(0)}}
+
+/* 한일 교류전: 현수막 아래 카드 묶음(백드롭 1줄 + 매치데이 카드 3장)
+   위쪽 .brand-support 규칙(타일형·절대배치)을 이 묶음에서만 되돌린다. */
+.krjp-cards{display:grid!important;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:8px}
+.krjp-cards .brand-banner{grid-column:1/-1!important;margin-bottom:6px!important}
+.krjp-cards button{grid-column:auto!important;grid-row:auto!important;aspect-ratio:auto!important;position:static!important;overflow:visible!important}
+.krjp-cards button:not(.brand-banner) img{position:static!important;width:100%!important;height:auto!important;aspect-ratio:4/5!important;object-fit:cover!important;border-radius:6px}
+.krjp-cards button:not(.brand-banner) span{display:block!important}
+.krjp-cards .brand-banner{width:100%;max-width:1040px;justify-self:center}

@@ -78,4 +78,21 @@
     });
   }, { rootMargin: '-40% 0px -55% 0px' });
   links.forEach((a) => { const s = document.querySelector(a.getAttribute('href')); if (s) spy.observe(s); });
+
+  // 6) 메인 현수막: 말린 채로 있다가 화면에 들어오면 위에서 아래로 펼쳐짐(시간 기반, 살짝 늘어졌다 멈춤)
+  $$('[data-hang]').forEach((el) => {
+    el.style.setProperty('--drop', 0);
+    const hangIo = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      hangIo.disconnect();
+      const start = performance.now(), dur = 2200;
+      (function tick(now) {
+        const t = Math.min(1, (now - start) / dur);
+        const ease = 1 - Math.pow(1 - t, 3);                       // 위에서 빨리 풀리고 아래에서 천천히
+        el.style.setProperty('--drop', ease.toFixed(4));
+        if (t < 1) requestAnimationFrame(tick); else el.classList.add('is-hung');
+      })(start);
+    }, { threshold: 0.35 });
+    hangIo.observe(el);
+  });
 })();
