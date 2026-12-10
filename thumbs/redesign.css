@@ -28,3 +28,19 @@
 .web-visual img{border-radius:6px}
 .web-visual::after{content:"LIVE";position:absolute;top:14px;left:14px;padding:3px 10px 3px 20px;border-radius:100px;background:#1f1d1a;color:#fff;font-size:11px;letter-spacing:.08em;line-height:1.6;background-image:radial-gradient(circle at 10px 50%,#e8622c 3px,transparent 4px)}
 .web-project:first-child .web-visual::after{top:20px;left:20px}
+
+/* 한글 줄바꿈: 단어 중간에서 끊지 않고, 제목은 균형 있게, 본문은 고아 줄 방지 */
+body{word-break:keep-all;overflow-wrap:break-word;line-break:strict}
+h1,h2,h3{text-wrap:balance}
+p,li,figcaption,small,b,summary,.project-meta span{text-wrap:pretty}
+
+/* 어두운 브랜드 섹션: 위에서 내려오며 양옆으로 펼쳐지는 등장 모션 */
+@media (prefers-reduced-motion:no-preference){
+  @supports (animation-timeline:view()){
+    .brand-section{animation:brand-expand linear both;animation-timeline:view();animation-range:entry 0% entry 75%}
+    @keyframes brand-expand{
+      from{clip-path:inset(0 14% 0 14% round 56px);transform:translateY(-64px)}
+      to{clip-path:inset(0 0 0 0 round 0);transform:none}
+    }
+  }
+}
