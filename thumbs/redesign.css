@@ -91,6 +91,8 @@ p,li,figcaption,small,b,summary,.project-meta span{text-wrap:pretty}
 .krjp-cards button:not(.brand-banner) img{position:static!important;width:100%!important;height:auto!important;aspect-ratio:4/5!important;object-fit:cover!important;border-radius:6px}
 .krjp-cards button:not(.brand-banner) span{display:block!important}
 .krjp-cards .brand-banner{width:100%;max-width:1040px;justify-self:center}
+.krjp-cards button{background:transparent;padding:0;text-align:left;color:#d2c8b9}
+.krjp-cards button span{margin-top:12px;font-size:13px;line-height:1.5;letter-spacing:-.01em;color:#d2c8b9}
 
 /* AD카드·페넌트(세로형 4장)와 E북 링크 */
 .krjp-goods{grid-template-columns:repeat(4,1fr)!important}
