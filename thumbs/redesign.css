@@ -146,4 +146,11 @@ html.smooth-scroll{scroll-behavior:auto!important}
 
 .ebook:fullscreen{background:#14110e;display:flex;flex-direction:column;justify-content:center;padding:24px}
 .ebook:fullscreen .book{width:min(96vw,calc((100vh - 150px) * 1.492))}
-@media(max-width:799px){.ebook-bar{display:none!important}}
+/* 모바일: 넘김·전체화면 버튼은 숨기고, 원본 E북 열기만 큰 버튼으로 보여준다 */
+@media(max-width:799px){
+  .ebook-bar{display:flex!important;margin-top:20px}
+  .ebook:not(.is-book) .book{display:none}
+  .ebook-bar>button,.ebook-bar [data-label]{display:none}
+  .ebook-open{flex:1;justify-content:center;gap:10px;margin:0;min-height:52px;padding:0 22px;border:1px solid rgba(255,255,255,.45);border-radius:26px;font-size:15px;text-decoration:none}
+  .ebook-open:active{background:rgba(255,255,255,.14)}
+}
