@@ -467,13 +467,6 @@ window.PORTFOLIO_DATA = {
       "caption": "제주SK FC 일본 오키나와 전지훈련 제안서"
     },
     {
-      "title": "2027 알까기 월드챔피언십",
-      "subtitle": "후원 제안 · 맥콜 · 24쪽",
-      "src": "thumbs/alkkagi.jpg",
-      "alt": "2027 알까기 월드챔피언십 with 맥콜",
-      "caption": "2027 알까기 월드챔피언십 with 맥콜"
-    },
-    {
       "title": "2026 보령 일화 음료 후원",
       "subtitle": "후원 제안 · 20쪽",
       "src": "thumbs/ilhwa_prop.jpg",
